@@ -1,0 +1,797 @@
+/* =====================================================
+   InternLink – style.css
+   Emplacement : D:\InternLink\public\css\style.css
+   ===================================================== */
+
+/* ---------- 1. Variables ---------- */
+:root {
+    --navy: #0e2347;          /* bleu nuit */
+    --navy-deep: #091733;
+    --blue: #8fb4e3;          /* bleu doux */
+    --blue-pale: #e6eefa;
+    --white: #ffffff;
+    --beige: #f8f4ec;         /* beige très clair */
+    --green: #1f9d6e;         /* secondaire, issu du vert du logo UIB */
+    --green-dark: #17805a;
+    --text: #1d2b45;
+    --muted: #5d6b84;
+    --line: #e3e8f0;
+
+    --radius: 18px;
+    --radius-lg: 28px;
+    --shadow: 0 6px 22px rgba(14, 35, 71, .08);
+    --shadow-lg: 0 18px 44px rgba(14, 35, 71, .16);
+
+    --font-title: "Bricolage Grotesque", "Segoe UI", sans-serif;
+    --font-body: "Manrope", "Segoe UI", Arial, sans-serif;
+    --ease: .25s ease;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--text);
+    background: var(--white);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, h4 { font-family: var(--font-title); line-height: 1.15; margin: 0; color: var(--navy); }
+h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); letter-spacing: -.02em; }
+h3 { font-size: 1.25rem; }
+p { margin: 0; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.container { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
+.section { padding: 6rem 0; }
+.section-beige { background: var(--beige); }
+.section-head { max-width: 640px; margin-bottom: 3rem; }
+.section-head p { color: var(--muted); margin-top: .9rem; }
+
+/* ---------- 3. Boutons ---------- */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: .7rem 1.35rem;
+    border-radius: 999px;
+    font-weight: 700; font-size: .98rem;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform var(--ease), background var(--ease), color var(--ease), border-color var(--ease), box-shadow var(--ease);
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-lg { padding: .95rem 1.8rem; font-size: 1.02rem; }
+.btn-accent { background: var(--green); color: var(--white); box-shadow: 0 8px 20px rgba(31, 157, 110, .3); }
+.btn-accent:hover { background: var(--green-dark); }
+.btn-ghost { color: var(--navy); border-color: var(--line); background: var(--white); }
+.btn-ghost:hover { border-color: var(--navy); }
+.btn-light { background: var(--white); color: var(--navy); }
+.btn-light:hover { background: var(--blue-pale); }
+.btn-outline-light { color: var(--white); border-color: rgba(255, 255, 255, .5); }
+.btn-outline-light:hover { background: var(--white); color: var(--navy); }
+
+/* ---------- 4. Navigation ---------- */
+.header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+}
+.nav { display: flex; align-items: center; justify-content: space-between; min-height: 76px; }
+
+/* Logo InternLink (marque + mot-symbole, en CSS) */
+.brand { display: inline-flex; align-items: center; gap: .65rem; }
+.brand-mark {
+    display: grid; place-items: center;
+    width: 44px; height: 44px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--navy), #1c3f7a);
+    color: var(--white);
+    font-family: var(--font-title); font-weight: 800; font-size: 1.1rem;
+    box-shadow: inset -6px -6px 0 -2px var(--green);
+}
+.brand-name { font-family: var(--font-title); font-size: 1.65rem; font-weight: 600; color: var(--navy); letter-spacing: -.03em; }
+.brand-name strong { font-weight: 800; color: var(--green); }
+.brand-light .brand-name { color: var(--white); }
+.brand-light .brand-name strong { color: var(--blue); }
+
+.nav-links { display: flex; align-items: center; gap: 2rem; font-weight: 600; }
+.nav-links > a:not(.btn) { position: relative; padding: .3rem 0; color: var(--muted); transition: color var(--ease); }
+.nav-links > a:not(.btn):hover,
+.nav-links > a.is-active { color: var(--navy); }
+.nav-links > a.is-active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -4px;
+    height: 3px; border-radius: 3px; background: var(--green);
+}
+.nav-actions { display: flex; gap: .7rem; margin-left: .5rem; }
+
+/* Menu mobile (sans JavaScript) */
+.menu-toggle { position: absolute; opacity: 0; pointer-events: none; }
+.menu-burger { display: none; width: 44px; height: 44px; cursor: pointer; align-items: center; justify-content: center; }
+.menu-burger span, .menu-burger span::before, .menu-burger span::after {
+    content: ""; display: block; width: 24px; height: 2.5px; background: var(--navy); border-radius: 2px;
+    position: relative; transition: transform var(--ease), background var(--ease);
+}
+.menu-burger span::before { position: absolute; top: -7px; }
+.menu-burger span::after  { position: absolute; top: 7px; }
+.menu-toggle:focus-visible + .menu-burger { outline: 3px solid var(--blue); border-radius: 8px; }
+
+/* ---------- 5. Hero ---------- */
+.hero {
+    background: var(--navy);
+    color: var(--white);
+    padding: 5rem 0 6rem;
+    overflow: hidden;
+    position: relative;
+}
+.hero::before { /* grande forme douce derrière la photo */
+    content: ""; position: absolute; right: -12%; top: -30%;
+    width: 60vw; height: 60vw; max-width: 760px; max-height: 760px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(143, 180, 227, .28), transparent 68%);
+}
+.hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 4rem; align-items: center; }
+.hero h1 { color: var(--white); font-size: clamp(2.4rem, 5vw, 3.9rem); font-weight: 800; letter-spacing: -.035em; }
+.hero-tag { color: var(--blue); font-weight: 700; margin-bottom: 1.1rem; }
+.hero-lead { margin-top: 1.5rem; color: #c9d6ec; max-width: 34rem; font-size: 1.12rem; }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 2.2rem; }
+
+.hero-photo { position: relative; margin: 0; }
+.hero-photo img {
+    width: 100%; aspect-ratio: 4 / 4.2; object-fit: cover; object-position: 62% center;
+    border-radius: var(--radius-lg) var(--radius-lg) 140px var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+.hero-badge {
+    position: absolute; left: -1.5rem; bottom: 2rem;
+    display: flex; flex-direction: column;
+    background: var(--beige); color: var(--text);
+    padding: 1rem 1.3rem; border-radius: var(--radius);
+    border-left: 5px solid var(--green);
+    box-shadow: var(--shadow-lg);
+    font-size: .92rem; max-width: 220px;
+}
+.hero-badge strong { font-family: var(--font-title); color: var(--navy); font-size: 1.1rem; }
+
+/* ---------- 6. Cartes « espaces » ---------- */
+.cards-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform var(--ease), box-shadow var(--ease);
+}
+.card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.card-img { aspect-ratio: 4 / 3; overflow: hidden; background: var(--blue-pale); }
+.card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.card:hover .card-img img { transform: scale(1.06); }
+.card-body { padding: 1.4rem 1.4rem 1.6rem; }
+.card-body p { color: var(--muted); font-size: .98rem; margin: .6rem 0 1rem; }
+.link { font-weight: 700; color: var(--green-dark); font-size: .95rem; border-bottom: 2px solid transparent; transition: border-color var(--ease); }
+.link:hover { border-color: var(--green); }
+
+/* ---------- 7. Pourquoi InternLink ---------- */
+.why-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 5rem; align-items: center; }
+.why-photo img {
+    width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 70% center;
+    border-radius: 140px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+.benefits { display: grid; gap: 1.6rem; margin-top: 2.2rem; }
+.benefits li { display: flex; gap: 1.1rem; align-items: flex-start; }
+.benefits p { color: var(--muted); margin-top: .25rem; font-size: .98rem; }
+.benefit-icon {
+    flex: none; display: grid; place-items: center;
+    width: 52px; height: 52px; border-radius: 15px;
+    background: var(--white); box-shadow: var(--shadow);
+}
+.benefit-icon svg { width: 26px; height: 26px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- 8. Statistiques ---------- */
+.stats { background: var(--navy-deep); color: var(--white); padding: 3.5rem 0; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.stat { display: flex; flex-direction: column; gap: .3rem; padding-left: 1.4rem; border-left: 3px solid var(--green); }
+.stat-num { font-family: var(--font-title); font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 800; line-height: 1; }
+.stat-label { color: var(--blue); font-weight: 600; font-size: .98rem; }
+
+/* ---------- 9. Section inscription ---------- */
+.cta {
+    display: grid; grid-template-columns: 1.1fr .9fr; align-items: stretch;
+    background: var(--navy); color: var(--white);
+    border-radius: var(--radius-lg); overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+.cta-text { padding: clamp(2rem, 5vw, 4rem); }
+.cta h2 { color: var(--white); }
+.cta-text p { color: #c9d6ec; margin-top: 1rem; max-width: 30rem; }
+.cta-photo img { width: 100%; height: 100%; min-height: 280px; object-fit: cover; }
+
+/* ---------- 10. Footer ---------- */
+.footer { background: var(--navy-deep); color: #b9c7e0; padding-top: 4rem; font-size: .98rem; }
+.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.1fr 1.3fr; gap: 2.5rem; padding-bottom: 3rem; }
+.footer h4 { color: var(--white); font-size: 1.05rem; margin-bottom: 1rem; }
+.footer-brand p { margin-top: 1rem; max-width: 18rem; }
+.footer li { margin-bottom: .55rem; }
+.footer a:hover { color: var(--white); }
+.uni-logos { display: flex; gap: .8rem; margin-bottom: .9rem; }
+/* Les logos officiels restent intacts : simple pastille blanche autour */
+.uni-logos img {
+    width: 84px; height: 84px; object-fit: contain;
+    background: var(--white); padding: 6px; border-radius: 14px;
+}
+.uni p { font-size: .9rem; }
+.footer-bottom { border-top: 1px solid rgba(255, 255, 255, .1); padding: 1.4rem 0; font-size: .9rem; }
+
+/* ---------- 11. Responsive ---------- */
+@media (max-width: 1024px) {
+    .cards-4 { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .hero-grid, .why-grid { gap: 2.5rem; }
+}
+
+@media (max-width: 860px) {
+    .menu-burger { display: flex; }
+    .nav-links {
+        position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; align-items: stretch; gap: 0;
+        background: var(--white); border-bottom: 1px solid var(--line);
+        padding: 0 1.25rem; max-height: 0; overflow: hidden;
+        transition: max-height .35s ease, padding .35s ease;
+    }
+    .nav-links > a:not(.btn) { padding: .9rem 0; border-bottom: 1px solid var(--line); }
+    .nav-links > a.is-active::after { display: none; }
+    .nav-actions { flex-direction: column; margin: 1rem 0 0; }
+    .menu-toggle:checked ~ .nav-links { max-height: 480px; padding-bottom: 1.4rem; }
+    .menu-toggle:checked + .menu-burger span { background: transparent; }
+    .menu-toggle:checked + .menu-burger span::before { transform: translateY(7px) rotate(45deg); background: var(--navy); }
+    .menu-toggle:checked + .menu-burger span::after  { transform: translateY(-7px) rotate(-45deg); background: var(--navy); }
+
+    .hero { padding: 3rem 0 4rem; }
+    .hero-grid, .why-grid, .cta { grid-template-columns: 1fr; }
+    .hero-photo img { aspect-ratio: 4 / 3; border-radius: var(--radius-lg) var(--radius-lg) 80px var(--radius-lg); }
+    .hero-badge { left: 1rem; }
+    .why-photo { order: -1; }
+    .why-photo img { aspect-ratio: 4 / 3; border-radius: 80px var(--radius-lg) var(--radius-lg) var(--radius-lg); }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem 1.5rem; }
+    .section { padding: 4.5rem 0; }
+}
+
+@media (max-width: 560px) {
+    .cards-4, .footer-grid { grid-template-columns: 1fr; }
+    .hero-buttons .btn { width: 100%; }
+}
+
+/* ---------- 12. Accessibilité : mouvement réduit ---------- */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+}
+.school-logos {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 35px;
+    padding: 25px;
+    background-color: #ffffff;
+}
+
+.school-logos img {
+    max-width: 150px;
+    max-height: 80px;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.school-logos img:hover {
+    transform: scale(1.08);
+}
+
+/* ---------- 13. Formulaire d'inscription ---------- */
+.auth-container {
+    max-width: 760px;
+    margin: 2rem auto;
+    padding: 2.5rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.auth-container h1 {
+    text-align: center;
+    font-size: 2.2rem;
+    margin-bottom: .7rem;
+}
+
+.auth-container p {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 2rem;
+}
+
+.auth-container form {
+    display: grid;
+    gap: 1.2rem;
+}
+
+.auth-container label {
+    display: block;
+    margin-bottom: .4rem;
+    color: var(--navy);
+    font-weight: 700;
+    font-size: .95rem;
+}
+
+.auth-container input,
+.auth-container select,
+.auth-container textarea {
+    width: 100%;
+    padding: .85rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+.auth-container input:focus,
+.auth-container select:focus,
+.auth-container textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(143, 180, 227, .2);
+}
+
+.auth-container textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.auth-container button {
+    width: 100%;
+    padding: .9rem;
+    border: none;
+    border-radius: 999px;
+    background: var(--green);
+    color: var(--white);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--ease), transform var(--ease);
+}
+
+.auth-container button:hover {
+    background: var(--green-dark);
+    transform: translateY(-2px);
+}
+
+.auth-container .error-message {
+    padding: .8rem 1rem;
+    margin-bottom: 1rem;
+    border-radius: 10px;
+    background: #fff0f0;
+    color: #a32626;
+}
+
+@media (max-width: 600px) {
+    .auth-container {
+        padding: 1.4rem;
+        margin: 1rem auto;
+    }
+}
+/* ===== InternLink : nouvelle page d'inscription (préfixe il-) ===== */
+.il-signup-page { background: var(--beige); }
+.il-signup { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 100vh; }
+
+/* Colonne gauche */
+.il-aside {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow: auto;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;
+    padding: clamp(1.5rem, 3.5vw, 3.5rem);
+    background: radial-gradient(circle at 90% 8%, rgba(143,180,227,.22), transparent 42%),
+                linear-gradient(160deg, var(--navy), var(--navy-deep));
+    color: var(--white);
+}
+.il-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.il-home { font-weight: 600; color: var(--blue); }
+.il-home:hover { color: var(--white); text-decoration: underline; }
+.il-pitch h2 { color: var(--white); font-size: clamp(2rem, 3.6vw, 3.4rem); font-weight: 800; letter-spacing: -.035em; }
+.il-pitch p { margin-top: 1.2rem; max-width: 30rem; color: #c9d6ec; }
+.il-art { width: 100%; max-width: 440px; align-self: center; flex-shrink: 0; }
+
+/* Colonne droite et carte */
+.il-main { display: flex; align-items: center; justify-content: center; padding: clamp(1rem, 4vw, 4rem); }
+.il-card {
+    width: 100%; max-width: 680px; padding: clamp(1.4rem, 3.5vw, 3rem);
+    background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+}
+.il-card h1 { font-size: clamp(1.8rem, 3vw, 2.3rem); letter-spacing: -.02em; }
+.il-intro { margin: .5rem 0 1.8rem; color: var(--muted); }
+.il-error { margin-bottom: 1.5rem; padding: .85rem 1rem; border-left: 4px solid #b42318; border-radius: 10px; background: #fff0f0; color: #8f1d14; }
+.il-card fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.il-card legend { padding: 0; margin-bottom: .75rem; font-weight: 700; color: var(--navy); }
+
+/* Cartes de choix du rôle */
+.il-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.il-roles legend { grid-column: 1 / -1; }
+.il-role { position: relative; cursor: pointer; }
+.il-role input { position: absolute; opacity: 0; bottom: 0; left: 50%; }
+.il-role span {
+    display: flex; flex-direction: column; height: 100%; padding: 1rem .8rem; text-align: center;
+    border: 2px solid var(--line); border-radius: 16px;
+    transition: border-color var(--ease), background var(--ease), transform var(--ease);
+}
+.il-role strong { font-family: var(--font-title); color: var(--navy); }
+.il-role small { color: var(--muted); font-size: .8rem; line-height: 1.4; margin-top: .25rem; }
+.il-role:hover span { border-color: var(--blue); transform: translateY(-2px); }
+.il-role input:checked + span { border-color: var(--green); background: #edf8f4; box-shadow: inset 0 -4px 0 var(--green); }
+.il-role input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* Champs */
+.il-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.il-card .il-roles + .il-grid { margin-top: 1.5rem; }
+.il-card .il-extra { margin-top: 1.8rem; }
+.il-card .il-extra[hidden] { display: none; }
+.il-extra:not([hidden]) { animation: il-in .3s ease; }
+.il-extra legend { float: left; width: 100%; grid-column: 1 / -1; font-family: var(--font-title); font-size: 1.2rem; margin: 0; }
+.il-field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.il-field--wide { grid-column: 1 / -1; }
+.il-field label { font-size: .9rem; font-weight: 700; color: var(--navy); }
+.il-field input, .il-field textarea {
+    width: 100%; min-height: 48px; padding: .75rem .95rem; font: inherit; font-size: 1rem; color: var(--text);
+    background: #fbfcfe; border: 1.5px solid #cfd8e6; border-radius: 12px;
+    transition: border-color var(--ease), box-shadow var(--ease);
+}
+.il-field textarea { resize: vertical; }
+.il-field input:focus, .il-field textarea:focus { outline: none; background: var(--white); border-color: var(--navy); box-shadow: 0 0 0 4px rgba(143,180,227,.4); }
+.il-password { position: relative; display: block; }
+.il-password input { padding-right: 5.8rem; }
+.il-eye { position: absolute; right: .4rem; top: 50%; transform: translateY(-50%); padding: .35rem .5rem; border: 0; border-radius: 8px; background: none; color: var(--navy); font: 600 .8rem var(--font-body); cursor: pointer; }
+
+/* Bouton et lien */
+.il-submit {
+    width: 100%; margin-top: 2rem; padding: 1rem; border: 0; border-radius: 999px;
+    background: var(--green); color: var(--white); font: 700 1.05rem var(--font-body); cursor: pointer;
+    box-shadow: 0 8px 20px rgba(31,157,110,.3); transition: background var(--ease), transform var(--ease);
+}
+.il-submit:hover { background: var(--green-dark); transform: translateY(-2px); }
+.il-login { margin-top: 1.4rem; text-align: center; color: var(--muted); }
+.il-login a { color: var(--green-dark); font-weight: 700; text-decoration: underline; }
+
+@keyframes il-in { from { opacity: 0; transform: translateY(8px); } }
+
+@media (max-width: 960px) {
+    .il-signup { grid-template-columns: 1fr; }
+    .il-aside { position: static; height: auto; }
+    .il-art { max-width: 340px; }
+}
+@media (max-width: 600px) {
+    .il-art { display: none; }
+    .il-grid, .il-roles { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .il-extra:not([hidden]) { animation: none; } }
+
+/* =====================================================
+   INTERNLINK — INSCRIPTION : DESIGN ÉLÉGANT
+   ===================================================== */
+
+.il-signup-page {
+    min-height: 100vh;
+    background: #f7f6f2;
+}
+
+.il-signup {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    min-height: 100vh;
+    background: #f7f6f2;
+}
+
+/* Partie gauche */
+.il-aside {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 700px;
+    padding: clamp(2rem, 4vw, 4.5rem);
+    background:
+        radial-gradient(circle at 85% 15%, rgba(143,180,227,.18), transparent 30%),
+        linear-gradient(145deg, #0e2347, #091733);
+    color: white;
+    overflow: hidden;
+}
+
+.il-nav {
+    position: relative;
+    z-index: 2;
+}
+
+.il-home {
+    color: rgba(255,255,255,.82);
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.il-home:hover {
+    color: white;
+}
+
+.il-pitch {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+    margin: auto 0;
+}
+
+.il-pitch h2 {
+    color: white;
+    font-family: var(--font-title);
+    font-size: clamp(2.7rem, 4.5vw, 4.6rem);
+    line-height: 1.04;
+    letter-spacing: -.045em;
+    margin-bottom: 1.5rem;
+}
+
+.il-pitch p {
+    max-width: 430px;
+    color: rgba(255,255,255,.72);
+    font-size: 1.02rem;
+    line-height: 1.9;
+}
+
+.il-art {
+    width: 100%;
+    max-width: 420px;
+    margin: 2rem auto 0;
+    opacity: .95;
+}
+
+/* Partie droite */
+.il-main {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(2rem, 5vw, 5rem);
+}
+
+.il-card {
+    width: 100%;
+    max-width: 760px;
+    padding: clamp(1.7rem, 3vw, 3rem);
+    background: #fff;
+    border: 1px solid rgba(14,35,71,.07);
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(14,35,71,.08);
+}
+
+.il-card h2 {
+    font-family: var(--font-title);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    letter-spacing: -.035em;
+    margin-bottom: .55rem;
+}
+
+.il-card > p {
+    color: #788397;
+    line-height: 1.7;
+    margin-bottom: 1.8rem;
+}
+
+/* Choix du profil */
+.il-roles {
+    gap: .8rem;
+    margin: 1rem 0 1.8rem;
+}
+
+.il-role span {
+    min-height: 75px;
+    padding: 1rem;
+    border: 1px solid #e5e9ef;
+    border-radius: 14px;
+    background: #fff;
+    transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+
+.il-role span:hover {
+    border-color: #9ab5d5;
+    transform: translateY(-2px);
+}
+
+.il-role input:checked + span {
+    border: 1.5px solid var(--green);
+    background: #f0f8f4;
+    box-shadow: inset 0 -3px 0 var(--green);
+}
+
+.il-role strong {
+    font-size: .98rem;
+}
+
+/* Champs du formulaire */
+.il-grid {
+    gap: 1.1rem;
+}
+
+.il-extra[hidden] {
+    display: none !important;
+}
+
+.il-extra {
+    border: 0;
+    padding: 0;
+    margin: 1.5rem 0;
+}
+
+.il-extra legend {
+    margin-bottom: 1rem;
+    color: var(--navy);
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.il-field {
+    gap: .5rem;
+}
+
+.il-field label {
+    font-size: .84rem;
+    font-weight: 700;
+    color: #34445d;
+}
+
+.il-field input,
+.il-field textarea,
+.il-field select {
+    width: 100%;
+    min-height: 52px;
+    padding: .85rem 1rem;
+    border: 1px solid #e1e6ed;
+    border-radius: 11px;
+    background: #fbfcfd;
+    color: var(--navy);
+    font: 500 .94rem var(--font-body);
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.il-field input::placeholder,
+.il-field textarea::placeholder {
+    color: #a6afbd;
+}
+
+.il-field input:hover,
+.il-field textarea:hover,
+.il-field select:hover {
+    border-color: #b7c5d7;
+}
+
+.il-field input:focus,
+.il-field textarea:focus,
+.il-field select:focus {
+    outline: none;
+    border-color: var(--green);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(31,157,110,.10);
+}
+
+.il-password input {
+    padding-right: 5.5rem;
+}
+
+.il-eye {
+    color: var(--green-dark);
+    font-size: .78rem;
+}
+
+/* Bouton principal */
+.il-submit {
+    min-height: 54px;
+    width: 100%;
+    margin-top: 1.2rem;
+    border: 0;
+    border-radius: 12px;
+    background: var(--green);
+    color: white;
+    font: 800 .98rem var(--font-body);
+    letter-spacing: .01em;
+    box-shadow: 0 8px 20px rgba(31,157,110,.18);
+    transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.il-submit:hover {
+    background: var(--green-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(31,157,110,.23);
+}
+
+.il-login {
+    margin-top: 1.5rem;
+    color: #788397;
+    text-align: center;
+    font-size: .9rem;
+}
+
+.il-login a {
+    color: var(--green-dark);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.il-login a:hover {
+    text-decoration: underline;
+}
+
+/* Adaptation tablette */
+@media (max-width: 960px) {
+    .il-signup {
+        grid-template-columns: 1fr;
+    }
+
+    .il-aside {
+        position: relative;
+        height: auto;
+        min-height: auto;
+        padding: 2rem;
+    }
+
+    .il-pitch {
+        margin: 2rem 0;
+    }
+
+    .il-pitch h1 {
+        font-size: 2.8rem;
+    }
+
+    .il-art {
+        max-width: 300px;
+        margin: 1rem auto 0;
+    }
+
+    .il-main {
+        padding: 2rem 1.2rem;
+    }
+}
+
+/* Adaptation téléphone */
+@media (max-width: 600px) {
+    .il-aside {
+        padding: 1.5rem;
+    }
+
+    .il-pitch h1 {
+        font-size: 2.2rem;
+    }
+
+    .il-art {
+        display: none;
+    }
+
+    .il-main {
+        padding: 1rem;
+    }
+
+    .il-card {
+        padding: 1.4rem;
+        border-radius: 17px;
+    }
+
+    .il-grid,
+    .il-roles {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .il-signup *,
+    .il-signup *::before,
+    .il-signup *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
