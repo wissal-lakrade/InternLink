@@ -110,7 +110,7 @@ class AuthController
     }
     public function login(): void
     {
-    file_put_contents('D:/InternLink/login_test.txt', 'La fonction login est appelée');
+    
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         return;
@@ -144,8 +144,14 @@ class AuthController
         $_SESSION['email'] = $user['email'];
         $_SESSION['id_role'] = $user['id_role'];
 
-        header('Location: index.php');
-        exit;
+        // Redirection selon le role
+if ((int) $_SESSION['id_role'] === 1) {
+    header('Location: index.php?page=espace-etudiant');
+} else {
+    header('Location: index.php');
+}
+
+exit;
 
     } catch (Throwable $e) {
         error_log($e->getMessage());

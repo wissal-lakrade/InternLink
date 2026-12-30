@@ -6,6 +6,54 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Gestion de la page demandée
 $page = $_GET['page'] ?? 'accueil';
+require_once __DIR__ . '/../app/Middleware/AuthMiddleware.php';
+
+$protectedRoutes = [
+    'espace-etudiant'     => [1],
+    'espace-entreprise'   => [2],
+    'espace-laureat'      => [3],
+    'espace-coordinateur' => [4],
+    'espace-admin'        => [5],
+    'mes-candidatures'    => [1],
+    'mes-stages'          => [1],
+    'postuler'            => [1],
+];
+
+if (isset($protectedRoutes[$page])) {
+    AuthMiddleware::requireRole($protectedRoutes[$page]);
+}
+// Gestion du tableau de bord etudiant
+if ($page === 'espace-etudiant') {
+    require_once __DIR__ . '/../app/Controllers/StudentController.php';
+
+    $controller = new StudentController();
+    $controller->dashboard();
+    exit;
+}
+// Gestion de mes candidatures
+if ($page === 'mes-candidatures') {
+    require_once __DIR__ . '/../app/Controllers/ApplicationController.php';
+
+    $controller = new ApplicationController();
+    $controller->mesCandidatures();
+    exit;
+}
+// Gestion des candidatures
+if ($page === 'postuler') {
+    require_once __DIR__ . '/../app/Controllers/ApplicationController.php';
+
+    $controller = new ApplicationController();
+    $controller->postuler();
+    exit;
+}
+// Gestion de la page des offres
+if ($page === 'offres') {
+    require_once __DIR__ . '/../app/Controllers/OfferController.php';
+
+    $controller = new OfferController();
+    $controller->index();
+    exit;
+}
 // Gestion de la déconnexion
 if ($page === 'deconnexion') {
     require_once __DIR__ . '/../app/Controllers/AuthController.php';
@@ -103,6 +151,11 @@ function formatStat(?int $valeur): string
         <nav class="nav-links" aria-label="Navigation principale">
             <a href="<?= $routes['accueil'] ?>" class="is-active">Accueil</a>
             <a href="<?= $routes['offres'] ?>">Offres</a>
+            <?php if ((int) ($_SESSION['id_role'] ?? 0) === 1): ?>
+    <a href="index.php?page=mes-candidatures">
+        Mes candidatures
+    </a>
+<?php endif; ?>
             <a href="<?= $routes['apropos'] ?>">À propos</a>
             <a href="<?= $routes['contact'] ?>">Contact</a>
             <div class="nav-actions">
