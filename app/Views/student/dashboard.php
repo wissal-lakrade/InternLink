@@ -83,9 +83,7 @@ $statusClasses = [
                 Mes candidatures
             </a>
 
-            <span class="sd-disabled">
-                Mes stages
-            </span>
+            <a href="index.php?page=mes-stages">Mes stages</a>
 
             <a href="index.php">
                 Page d'accueil

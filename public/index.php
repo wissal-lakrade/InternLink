@@ -30,6 +30,23 @@ if ($page === 'espace-etudiant') {
     $controller->dashboard();
     exit;
 }
+// Depot du rapport de stage
+if ($page === 'deposer-rapport') {
+    require_once __DIR__ . '/../app/Controllers/InternshipController.php';
+
+    $controller = new InternshipController();
+    $controller->deposerRapport();
+    exit;
+}
+
+// Gestion de mes stages
+if ($page === 'mes-stages') {
+    require_once __DIR__ . '/../app/Controllers/InternshipController.php';
+
+    $controller = new InternshipController();
+    $controller->mesStages();
+    exit;
+}
 // Gestion de mes candidatures
 if ($page === 'mes-candidatures') {
     require_once __DIR__ . '/../app/Controllers/ApplicationController.php';
