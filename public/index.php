@@ -7,6 +7,29 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Gestion de la page demandée
 $page = $_GET['page'] ?? 'accueil';
+if ($page === 'deconnexion') {
+
+    $_SESSION = [];
+
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            $params['secure'],
+            $params['httponly']
+        );
+    }
+
+    session_destroy();
+
+    header('Location: index.php?page=connexion');
+    exit;
+}
 
 // Middleware d'authentification
 require_once __DIR__ . '/../app/Middleware/AuthMiddleware.php';
@@ -144,7 +167,15 @@ if ($page === 'postuler') {
 
     exit;
 }
+if (in_array($page, ['publier-offre', 'mes-offres'], true)) {
 
+    require_once __DIR__ . '/../app/Controllers/PublisherController.php';
+
+    $controller = new PublisherController();
+    $controller->index($page);
+
+    exit;
+}
 // Gestion de la page des offres
 if ($page === 'offres') {
 

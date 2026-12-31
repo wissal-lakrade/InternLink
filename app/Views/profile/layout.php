@@ -179,13 +179,13 @@ $completion = (int) round(100 * count(array_filter($values, fn($v) => $v !== '')
 
             <?php elseif ($role === 2): ?>
 
-                <span class="sd-disabled">
-                    Publier une offre
-                </span>
+                <a href="index.php?page=publier-offre">
+    Publier une offre
+</a>
 
-                <span class="sd-disabled">
-                    Mes offres
-                </span>
+                <a href="index.php?page=mes-offres">
+    Mes offres
+</a>
 
                 <span class="sd-disabled">
                     Candidatures reçues
@@ -193,13 +193,9 @@ $completion = (int) round(100 * count(array_filter($values, fn($v) => $v !== '')
 
             <?php elseif ($role === 3): ?>
 
-                <span class="sd-disabled">
-                    Publier une offre
-                </span>
+                <a href="index.php?page=publier-offre">Publier une offre</a>
 
-                <span class="sd-disabled">
-                    Mes offres
-                </span>
+                <a href="index.php?page=mes-offres">Mes offres</a>
 
                 <span class="sd-disabled">
                     Mentorat
