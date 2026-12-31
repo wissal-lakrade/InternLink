@@ -79,6 +79,80 @@ class PublisherOffer
         ]);
     }
 
+    public function getOwnedOffer(int $id, int $author): array|false
+    {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM internship_offers
+             WHERE id_offer = :id AND id_author = :author"
+        );
+
+        $stmt->execute([
+            'id' => $id,
+            'author' => $author
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function updateOffer(
+        int $id,
+        int $author,
+        array $data
+    ): bool {
+        $sql = "UPDATE internship_offers SET
+                    titre = :titre,
+                    description = :description,
+                    type_offre = :type_offre,
+                    domaine = :domaine,
+                    lieu = :lieu,
+                    mode_travail = :mode_travail,
+                    nombre_postes = :nombre_postes,
+                    date_limite = :date_limite,
+                    statut = 'En attente',
+                    date_modification = CURRENT_TIMESTAMP
+                WHERE id_offer = :id
+                AND id_author = :author
+                AND places_occupees <= :capacity";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'titre' => $data['titre'],
+            'description' => $data['description'],
+            'type_offre' => $data['type_offre'],
+            'domaine' => $data['domaine'],
+            'lieu' => $data['lieu'],
+            'mode_travail' => $data['mode_travail'],
+            'nombre_postes' => $data['nombre_postes'],
+            'date_limite' => $data['date_limite'] ?: null,
+            'id' => $id,
+            'author' => $author,
+            'capacity' => $data['nombre_postes']
+        ]);
+
+        return $stmt->rowCount() === 1;
+    }
+
+    public function deleteOffer(int $id, int $author): bool
+    {
+        $sql = "DELETE FROM internship_offers o
+                WHERE o.id_offer = :id
+                AND o.id_author = :author
+                AND NOT EXISTS (
+                    SELECT 1 FROM applications a
+                    WHERE a.id_offer = o.id_offer
+                )";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'id' => $id,
+            'author' => $author
+        ]);
+
+        return $stmt->rowCount() === 1;
+    }
+
     public function getMyOffers(int $idUser): array
     {
         $sql = "SELECT *

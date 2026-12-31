@@ -426,6 +426,13 @@ textarea {
 
     <main class="content">
 
+        <?php if (!empty($_SESSION['offer_error'])): ?>
+            <div class="error">
+                <?= $e($_SESSION['offer_error']) ?>
+            </div>
+            <?php unset($_SESSION['offer_error']); ?>
+        <?php endif; ?>
+
         <?php if ($success): ?>
             <div class="notice">
                 <?= $e($success) ?>
@@ -436,7 +443,7 @@ textarea {
 
             <span class="eyebrow">RECRUTEMENT</span>
 
-            <h1>Publier une offre</h1>
+            <h1><?= $editing ? 'Modifier une offre' : 'Publier une offre' ?></h1>
 
             <p class="subtitle">
                 Présentez votre opportunité aux futurs talents.
@@ -449,7 +456,7 @@ textarea {
             <?php endforeach; ?>
 
             <form method="POST"
-                  action="index.php?page=publier-offre">
+                  action="index.php?page=publier-offre<?= $editing ? '&amp;edit=' . (int) $editing['id_offer'] : '' ?>">
 
                 <input type="hidden"
                        name="csrf_token"
@@ -571,7 +578,7 @@ textarea {
                         </a>
 
                         <button class="btn" type="submit">
-                            Soumettre l'offre
+                            <?= $editing ? 'Enregistrer les modifications' : "Soumettre l'offre" ?>
                         </button>
 
                     </div>
@@ -685,6 +692,39 @@ textarea {
                     <p class="description">
                         <?= nl2br($e($offre['description'])) ?>
                     </p>
+
+                    <div class="actions">
+
+                        <a class="btn"
+                           href="index.php?page=publier-offre&amp;edit=<?= (int) $offre['id_offer'] ?>">
+                            Modifier
+                        </a>
+
+                        <form method="POST"
+                              action="index.php?page=mes-offres"
+                              onsubmit="return confirm('Voulez-vous vraiment supprimer cette offre ?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="<?= $e($_SESSION['csrf_token']) ?>">
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="delete">
+
+                            <input type="hidden"
+                                   name="id_offer"
+                                   value="<?= (int) $offre['id_offer'] ?>">
+
+                            <button type="submit"
+                                    class="btn"
+                                    style="background:#b83c3c">
+                                Supprimer
+                            </button>
+
+                        </form>
+
+                    </div>
 
                 </section>
 

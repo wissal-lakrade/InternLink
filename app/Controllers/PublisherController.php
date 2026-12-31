@@ -35,6 +35,68 @@ class PublisherController
 
         $errors = [];
         $data = [];
+        $editing = false;
+        $author = (int) $publisher['id_user'];
+
+        if ($page === 'publier-offre' && isset($_GET['edit'])) {
+            $editId = filter_var(
+                $_GET['edit'],
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1]]
+            );
+
+            $editing = $editId
+                ? $model->getOwnedOffer($editId, $author)
+                : false;
+
+            if (!$editing) {
+                http_response_code(404);
+                exit('Offre introuvable.');
+            }
+
+            $data = $editing;
+        }
+
+        if (
+            $page === 'mes-offres' &&
+            $_SERVER['REQUEST_METHOD'] === 'POST'
+        ) {
+            $token = $_POST['csrf_token'] ?? '';
+
+            if (!is_string($token) ||
+                !hash_equals($_SESSION['csrf_token'], $token)
+            ) {
+                http_response_code(403);
+                exit('Requete non valide.');
+            }
+
+            $id = filter_var(
+                $_POST['id_offer'] ?? '',
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1]]
+            );
+
+            try {
+                if (
+                    $id &&
+                    ($_POST['action'] ?? '') === 'delete' &&
+                    $model->deleteOffer($id, $author)
+                ) {
+                    $_SESSION['offer_success'] =
+                        'Offre supprimee avec succes.';
+                } else {
+                    $_SESSION['offer_error'] =
+                        'Suppression impossible : offre introuvable ou candidatures existantes.';
+                }
+            } catch (Throwable $e) {
+                error_log($e->getMessage());
+                $_SESSION['offer_error'] =
+                    'Impossible de supprimer cette offre.';
+            }
+
+            header('Location: index.php?page=mes-offres');
+            exit;
+        }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST'
             && $page === 'publier-offre') {
@@ -132,10 +194,25 @@ class PublisherController
 
             if (!$errors) {
                 try {
-                    $model->create($publisher, $data);
+                    if ($editing) {
+                        if (!$model->updateOffer(
+                            (int) $editing['id_offer'],
+                            $author,
+                            $data
+                        )) {
+                            throw new RuntimeException(
+                                'Modification impossible.'
+                            );
+                        }
 
-                    $_SESSION['offer_success'] =
-                        'Votre offre a été enregistrée avec succès.';
+                        $_SESSION['offer_success'] =
+                            'Votre offre a été modifiée avec succès.';
+                    } else {
+                        $model->create($publisher, $data);
+
+                        $_SESSION['offer_success'] =
+                            'Votre offre a été enregistrée avec succès.';
+                    }
 
                     header('Location: index.php?page=mes-offres');
                     exit;
