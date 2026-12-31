@@ -222,6 +222,12 @@ if ($page === 'administration') {
     exit;
 }
 
+if ($page === 'mentorat') {
+    require_once __DIR__ . '/../app/Controllers/MentorshipController.php';
+    (new MentorshipController())->index();
+    exit;
+}
+
 // Gestion de la page des offres
 if ($page === 'offres') {
 
@@ -342,6 +348,9 @@ function formatStat(?int $valeur): string
 <?php endif; ?>
     <?php if ((int)($_SESSION['id_role'] ?? 0) === 5): ?>
     <a href="index.php?page=administration" class="btn btn-ghost">Administration</a>
+<?php endif; ?>
+    <?php if (in_array((int)($_SESSION['id_role'] ?? 0), [1,3], true)): ?>
+    <a href="index.php?page=mentorat" class="btn btn-ghost">Mentorat</a>
 <?php endif; ?>
     <a href="index.php?page=deconnexion" class="btn btn-accent">Déconnexion</a>
     <?php else: ?>

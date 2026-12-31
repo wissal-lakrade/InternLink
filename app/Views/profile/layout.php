@@ -195,9 +195,7 @@ $completion = (int) round(100 * count(array_filter($values, fn($v) => $v !== '')
 
                 <a href="index.php?page=mes-offres">Mes offres</a>
 
-                <span class="sd-disabled">
-                    Mentorat
-                </span>
+                <a href="index.php?page=mentorat">Mentorat</a>
 
             <?php endif; ?>
 
