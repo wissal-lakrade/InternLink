@@ -1,4 +1,5 @@
 <?php
+
 // Gestion des sessions
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -6,7 +7,34 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Gestion de la page demandée
 $page = $_GET['page'] ?? 'accueil';
-// Gestion des profils utilisateurs
+
+// Middleware d'authentification
+require_once __DIR__ . '/../app/Middleware/AuthMiddleware.php';
+
+// Protection des routes selon les rôles
+$protectedRoutes = [
+    'espace-etudiant'     => [1],
+    'espace-entreprise'   => [2],
+    'espace-laureat'      => [3],
+    'espace-coordinateur' => [4],
+    'espace-admin'        => [5],
+    'mes-candidatures'    => [1],
+    'mes-stages'          => [1],
+    'postuler'            => [1],
+    'deposer-rapport'     => [1],
+    'profil'             => [1, 2, 3, 4, 5],
+    'modifier-profil'    => [1, 2, 3, 4, 5],
+    'update-profil'      => [1, 2, 3, 4, 5],
+];
+
+if (isset($protectedRoutes[$page])) {
+    AuthMiddleware::requireRole($protectedRoutes[$page]);
+}
+
+// ==========================================
+// GESTION DES PROFILS — AYA
+// ==========================================
+
 if (in_array($page, [
     'profil',
     'modifier-profil',
@@ -18,6 +46,7 @@ if (in_array($page, [
     $controller = new ProfileController();
 
     switch ($page) {
+
         case 'profil':
             $controller->index();
             break;
@@ -33,12 +62,75 @@ if (in_array($page, [
 
     exit;
 }
-// Gestion de la déconnexion
-if ($page === 'deconnexion') {
-    require_once __DIR__ . '/../app/Controllers/AuthController.php';
 
-    $controller = new AuthController();
-    $controller->logout();
+// ==========================================
+// ESPACE ETUDIANT — WISSAL
+// ==========================================
+
+// Tableau de bord étudiant
+if ($page === 'espace-etudiant') {
+
+    require_once __DIR__ . '/../app/Controllers/StudentController.php';
+
+    $controller = new StudentController();
+    $controller->dashboard();
+
+    exit;
+}
+
+// Dépôt du rapport de stage
+if ($page === 'deposer-rapport') {
+
+    require_once __DIR__ . '/../app/Controllers/InternshipController.php';
+
+    $controller = new InternshipController();
+    $controller->deposerRapport();
+
+    exit;
+}
+
+// Gestion de mes stages
+if ($page === 'mes-stages') {
+
+    require_once __DIR__ . '/../app/Controllers/InternshipController.php';
+
+    $controller = new InternshipController();
+    $controller->mesStages();
+
+    exit;
+}
+
+// Gestion de mes candidatures
+if ($page === 'mes-candidatures') {
+
+    require_once __DIR__ . '/../app/Controllers/ApplicationController.php';
+
+    $controller = new ApplicationController();
+    $controller->mesCandidatures();
+
+    exit;
+}
+
+// Postuler à une offre
+if ($page === 'postuler') {
+
+    require_once __DIR__ . '/../app/Controllers/ApplicationController.php';
+
+    $controller = new ApplicationController();
+    $controller->postuler();
+
+    exit;
+}
+
+// Gestion de la page des offres
+if ($page === 'offres') {
+
+    require_once __DIR__ . '/../app/Controllers/OfferController.php';
+
+    $controller = new OfferController();
+    $controller->index();
+
+    exit;
 }
 // Gestion de la connexion
 if ($page === 'connexion') {
@@ -130,6 +222,11 @@ function formatStat(?int $valeur): string
         <nav class="nav-links" aria-label="Navigation principale">
             <a href="<?= $routes['accueil'] ?>" class="is-active">Accueil</a>
             <a href="<?= $routes['offres'] ?>">Offres</a>
+            <?php if ((int) ($_SESSION['id_role'] ?? 0) === 1): ?>
+    <a href="index.php?page=mes-candidatures">
+        Mes candidatures
+    </a>
+<?php endif; ?>
             <a href="<?= $routes['apropos'] ?>">À propos</a>
             <a href="<?= $routes['contact'] ?>">Contact</a>
             <div class="nav-actions">
