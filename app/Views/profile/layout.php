@@ -187,9 +187,7 @@ $completion = (int) round(100 * count(array_filter($values, fn($v) => $v !== '')
     Mes offres
 </a>
 
-                <span class="sd-disabled">
-                    Candidatures reçues
-                </span>
+                <a href="index.php?page=candidatures-recues">Candidatures reçues</a>
 
             <?php elseif ($role === 3): ?>
 

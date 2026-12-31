@@ -410,6 +410,10 @@ textarea {
         Mes offres
     </a>
 
+    <?php if ((int)$publisher['id_role'] === 2): ?>
+    <a href="index.php?page=candidatures-recues" class="nav-link">Candidatures reçues</a>
+<?php endif; ?>
+
     <a href="index.php?page=deconnexion"
        class="nav-link">
         Déconnexion

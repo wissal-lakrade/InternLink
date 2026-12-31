@@ -176,6 +176,19 @@ if (in_array($page, ['publier-offre', 'mes-offres'], true)) {
 
     exit;
 }
+
+if ($page === 'candidatures-recues') {
+    require_once __DIR__ . '/../app/Controllers/RecruiterApplicationController.php';
+    (new RecruiterApplicationController())->index();
+    exit;
+}
+
+if ($page === 'coordinateur') {
+    require_once __DIR__ . '/../app/Controllers/CoordinatorController.php';
+    (new CoordinatorController())->index();
+    exit;
+}
+
 // Gestion de la page des offres
 if ($page === 'offres') {
 
@@ -291,7 +304,10 @@ function formatStat(?int $valeur): string
         <span class="nav-user">
             Bonjour, <?= htmlspecialchars($_SESSION['prenom'] ?? 'Utilisateur') ?>
         </span>
-        <a href="index.php?page=deconnexion" class="btn btn-accent">Déconnexion</a>
+        <?php if ((int)($_SESSION['id_role'] ?? 0) === 4): ?>
+    <a href="index.php?page=coordinateur" class="btn btn-ghost">Espace coordinateur</a>
+<?php endif; ?>
+    <a href="index.php?page=deconnexion" class="btn btn-accent">Déconnexion</a>
     <?php else: ?>
         <a href="<?= $routes['connexion'] ?>" class="btn btn-ghost">Se connecter</a>
         <a href="<?= $routes['inscription'] ?>" class="btn btn-accent">Créer un compte</a>
