@@ -63,4 +63,63 @@ class User
 
     return $user;
 }
+    public function findById(int $idUser): array|false
+    {
+        $sql = "SELECT id_user, nom, prenom, email,
+                       telephone, id_role, statut, date_creation
+                FROM users
+                WHERE id_user = :id_user";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'id_user' => $idUser
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function updateProfile(
+        int $idUser,
+        string $nom,
+        string $prenom,
+        string $email,
+        ?string $telephone
+    ): bool {
+        $sql = "UPDATE users SET
+                    nom = :nom,
+                    prenom = :prenom,
+                    email = :email,
+                    telephone = :telephone
+                WHERE id_user = :id_user";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            'nom' => $nom,
+            'prenom' => $prenom,
+            'email' => $email,
+            'telephone' => $telephone,
+            'id_user' => $idUser
+        ]);
+    }
+
+    public function emailExistsForOtherUser(
+        string $email,
+        int $idUser
+    ): bool {
+        $sql = "SELECT COUNT(*)
+                FROM users
+                WHERE email = :email
+                AND id_user <> :id_user";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'email' => $email,
+            'id_user' => $idUser
+        ]);
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
 }

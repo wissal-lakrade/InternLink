@@ -79,4 +79,106 @@ class Profile
             'entreprise' => $entrepriseActuelle
         ]);
     }
+    public function getStudent(int $idUser): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM student_profiles WHERE id_user = :id_user"
+        );
+
+        $stmt->execute(['id_user' => $idUser]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function getCompany(int $idUser): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM companies WHERE id_user = :id_user"
+        );
+
+        $stmt->execute(['id_user' => $idUser]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function getAlumni(int $idUser): ?array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT * FROM alumni_profiles WHERE id_user = :id_user"
+        );
+
+        $stmt->execute(['id_user' => $idUser]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function updateStudent(int $idUser, array $data): void
+    {
+        $sql = "UPDATE student_profiles SET
+                    filiere = :filiere,
+                    niveau_etude = :niveau,
+                    universite = :universite,
+                    competences = :competences
+                WHERE id_user = :id_user";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'filiere' => $data['filiere'],
+            'niveau' => $data['niveau_etude'],
+            'universite' => $data['universite'],
+            'competences' => $data['competences'],
+            'id_user' => $idUser
+        ]);
+    }
+
+    public function updateCompany(int $idUser, array $data): void
+    {
+        $sql = "UPDATE companies SET
+                    nom_entreprise = :nom,
+                    secteur = :secteur,
+                    description = :description,
+                    adresse = :adresse,
+                    site_web = :site_web
+                WHERE id_user = :id_user";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'nom' => $data['nom_entreprise'],
+            'secteur' => $data['secteur'],
+            'description' => $data['description'],
+            'adresse' => $data['adresse'],
+            'site_web' => $data['site_web'],
+            'id_user' => $idUser
+        ]);
+    }
+
+    public function updateAlumni(int $idUser, array $data): void
+    {
+        $sql = "UPDATE alumni_profiles SET
+                    universite = :universite,
+                    diplome = :diplome,
+                    annee_diplomation = :annee,
+                    poste_actuel = :poste,
+                    entreprise_actuelle = :entreprise,
+                    experience = :experience,
+                    competences = :competences,
+                    linkedin = :linkedin
+                WHERE id_user = :id_user";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            'universite' => $data['universite'],
+            'diplome' => $data['diplome'],
+            'annee' => $data['annee_diplomation'],
+            'poste' => $data['poste_actuel'],
+            'entreprise' => $data['entreprise_actuelle'],
+            'experience' => $data['experience'],
+            'competences' => $data['competences'],
+            'linkedin' => $data['linkedin'],
+            'id_user' => $idUser
+        ]);
+    }    
 }

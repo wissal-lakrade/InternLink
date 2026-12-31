@@ -6,6 +6,33 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Gestion de la page demandée
 $page = $_GET['page'] ?? 'accueil';
+// Gestion des profils utilisateurs
+if (in_array($page, [
+    'profil',
+    'modifier-profil',
+    'update-profil'
+], true)) {
+
+    require_once __DIR__ . '/../app/Controllers/ProfileController.php';
+
+    $controller = new ProfileController();
+
+    switch ($page) {
+        case 'profil':
+            $controller->index();
+            break;
+
+        case 'modifier-profil':
+            $controller->edit();
+            break;
+
+        case 'update-profil':
+            $controller->update();
+            break;
+    }
+
+    exit;
+}
 // Gestion de la déconnexion
 if ($page === 'deconnexion') {
     require_once __DIR__ . '/../app/Controllers/AuthController.php';
@@ -107,6 +134,9 @@ function formatStat(?int $valeur): string
             <a href="<?= $routes['contact'] ?>">Contact</a>
             <div class="nav-actions">
     <?php if (isset($_SESSION['id_user'])): ?>
+        <a href="index.php?page=profil" class="btn btn-ghost">
+    Mon profil
+        </a>
         <span class="nav-user">
             Bonjour, <?= htmlspecialchars($_SESSION['prenom'] ?? 'Utilisateur') ?>
         </span>
