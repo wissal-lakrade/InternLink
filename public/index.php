@@ -7,6 +7,33 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Gestion de la page demandée
 $page = $_GET['page'] ?? 'accueil';
+// InternLink: controle du statut de session
+if (!empty($_SESSION['id_user']) && $page !== 'deconnexion') {
+    require_once __DIR__ . '/../config/Database.php';
+    try {
+        $accessCheck = Database::getConnection()->prepare(
+            "SELECT statut,id_role FROM users WHERE id_user = :id"
+        );
+        $accessCheck->execute(['id'=>(int)$_SESSION['id_user']]);
+        $accessUser = $accessCheck->fetch(PDO::FETCH_ASSOC);
+        if (!$accessUser || $accessUser['statut'] !== 'Actif' ||
+            (int)$accessUser['id_role'] !== (int)($_SESSION['id_role'] ?? 0)) {
+            $_SESSION = [];
+            if (ini_get('session.use_cookies')) {
+                $cookie = session_get_cookie_params();
+                setcookie(session_name(),'',time()-42000,$cookie['path'],$cookie['domain'],$cookie['secure'],$cookie['httponly']);
+            }
+            session_destroy();
+            header('Location: index.php?page=connexion');
+            exit;
+        }
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+        http_response_code(503);
+        exit('Service momentanément indisponible.');
+    }
+}
+
 if ($page === 'deconnexion') {
 
     $_SESSION = [];
@@ -189,6 +216,12 @@ if ($page === 'coordinateur') {
     exit;
 }
 
+if ($page === 'administration') {
+    require_once __DIR__ . '/../app/Controllers/AdminController.php';
+    (new AdminController())->index();
+    exit;
+}
+
 // Gestion de la page des offres
 if ($page === 'offres') {
 
@@ -306,6 +339,9 @@ function formatStat(?int $valeur): string
         </span>
         <?php if ((int)($_SESSION['id_role'] ?? 0) === 4): ?>
     <a href="index.php?page=coordinateur" class="btn btn-ghost">Espace coordinateur</a>
+<?php endif; ?>
+    <?php if ((int)($_SESSION['id_role'] ?? 0) === 5): ?>
+    <a href="index.php?page=administration" class="btn btn-ghost">Administration</a>
 <?php endif; ?>
     <a href="index.php?page=deconnexion" class="btn btn-accent">Déconnexion</a>
     <?php else: ?>
