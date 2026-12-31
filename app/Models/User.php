@@ -66,7 +66,7 @@ class User
     public function findById(int $idUser): array|false
     {
         $sql = "SELECT id_user, nom, prenom, email,
-                       telephone, id_role, statut, date_creation
+                       telephone, id_role, statut, date_creation, photo_profil
                 FROM users
                 WHERE id_user = :id_user";
 
@@ -122,4 +122,17 @@ class User
 
         return (int) $stmt->fetchColumn() > 0;
     }
+    public function updatePhoto(int $idUser, ?string $photo): void
+{
+    $stmt = $this->db->prepare(
+        "UPDATE users
+         SET photo_profil = :photo
+         WHERE id_user = :id_user"
+    );
+
+    $stmt->execute([
+        'photo' => $photo,
+        'id_user' => $idUser
+    ]);
+}
 }

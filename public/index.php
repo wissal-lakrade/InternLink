@@ -1,5 +1,5 @@
 <?php
-
+ob_start();
 // Gestion des sessions
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -25,6 +25,10 @@ $protectedRoutes = [
     'profil'             => [1, 2, 3, 4, 5],
     'modifier-profil'    => [1, 2, 3, 4, 5],
     'update-profil'      => [1, 2, 3, 4, 5],
+    'upload-cv'      => [1],
+    'voir-cv'        => [1],
+    'telecharger-cv' => [1],
+    'supprimer-cv'   => [1],
 ];
 
 if (isset($protectedRoutes[$page])) {
@@ -38,7 +42,11 @@ if (isset($protectedRoutes[$page])) {
 if (in_array($page, [
     'profil',
     'modifier-profil',
-    'update-profil'
+    'update-profil',
+    'upload-cv',
+    'voir-cv',
+    'telecharger-cv',
+    'supprimer-cv'
 ], true)) {
 
     require_once __DIR__ . '/../app/Controllers/ProfileController.php';
@@ -58,6 +66,21 @@ if (in_array($page, [
         case 'update-profil':
             $controller->update();
             break;
+            case 'upload-cv':
+    $controller->uploadCv();
+    break;
+
+case 'voir-cv':
+    $controller->viewCv();
+    break;
+
+case 'telecharger-cv':
+    $controller->viewCv(true);
+    break;
+
+case 'supprimer-cv':
+    $controller->deleteCv();
+    break;
     }
 
     exit;

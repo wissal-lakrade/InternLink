@@ -181,4 +181,23 @@ class Profile
             'id_user' => $idUser
         ]);
     }    
+    public function updateCv(int $idUser, ?string $cv): void
+{
+    $stmt = $this->db->prepare(
+        "UPDATE student_profiles
+         SET cv = :cv
+         WHERE id_user = :id_user"
+    );
+
+    $stmt->execute([
+        'cv' => $cv,
+        'id_user' => $idUser
+    ]);
+
+    if ($stmt->rowCount() !== 1) {
+        throw new RuntimeException(
+            'Profil étudiant introuvable.'
+        );
+    }
+}
 }
